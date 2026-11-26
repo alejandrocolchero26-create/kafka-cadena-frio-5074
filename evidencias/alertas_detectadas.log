@@ -1,0 +1,6 @@
+[ALERTA] Worker=Worker-15004 | Particion=2 | Offset=46 | Vehiculo=CAM-01 | Temp_C=-16.5 | Lat=37.3879 | Lon=-5.9841 | Timestamp=2026-11-26T19:48:50Z
+[ALERTA] Worker=Worker-15560 | Particion=1 | Offset=96 | Vehiculo=CAM-02 | Temp_C=-14.2 | Lat=37.2876 | Lon=-5.9223 | Timestamp=2026-11-26T19:48:56Z
+[ALERTA] Worker=Worker-15560 | Particion=0 | Offset=49 | Vehiculo=CAM-03 | Temp_C=-15.1 | Lat=37.4089 | Lon=-5.9998 | Timestamp=2026-11-26T19:48:59Z
+[ALERTA] Worker=Worker-15560 | Particion=1 | Offset=102 | Vehiculo=CAM-02 | Temp_C=-17.4 | Lat=37.2878 | Lon=-5.9234 | Timestamp=2026-11-26T19:49:02Z
+[ALERTA] Worker=Worker-15560 | Particion=0 | Offset=51 | Vehiculo=CAM-03 | Temp_C=-16.1 | Lat=37.4112 | Lon=-5.9986 | Timestamp=2026-11-26T19:49:03Z
+[ALERTA] Worker=Worker-15004 | Particion=2 | Offset=53 | Vehiculo=CAM-01 | Temp_C=-16.2 | Lat=37.3871 | Lon=-5.9875 | Timestamp=2026-11-26T19:49:04Z

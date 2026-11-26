@@ -1,0 +1,16 @@
+# Configuración local de Visual Studio Code
+.vscode/
+
+# Entornos virtuales de Python
+venv/
+.venv/
+env/
+
+# Caché y archivos compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Archivos temporales del sistema operativo
+.DS_Store
+Thumbs.db
