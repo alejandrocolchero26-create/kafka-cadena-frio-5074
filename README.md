@@ -33,57 +33,7 @@ Para solucionarlos se implementa una arquitectura basada en eventos que recibe, 
 
 ---
 
-## 3. Arquitectura del sistema
-
-```text
-        FLOTA DE CAMIONES
-       CAM-01 | CAM-02
-       CAM-03 | CAM-04
-              |
-              v
-     +-------------------+
-     | productor_frio.py |
-     | Productor Python  |
-     +-------------------+
-              |
-              | JSON + clave vehiculo
-              v
-     +----------------------------+
-     |      Apache Kafka 4.0      |
-     |           KRaft            |
-     |                            |
-     | Topic: telemetria-frio     |
-     | Partición 0                |
-     | Partición 1                |
-     | Partición 2                |
-     +----------------------------+
-              |
-              v
-     +----------------------------+
-     | Consumer Group             |
-     | grupo-alertas-frio         |
-     +-------------+--------------+
-                   |
-          +--------+--------+
-          |                 |
-          v                 v
-    Consumidor A       Consumidor B
-          |                 |
-          +--------+--------+
-                   |
-                   v
-     evidencias/alertas_detectadas.log
-
-     FUTURA INTEGRACIÓN
-     Apache Spark Structured Streaming
-                    |
-                    v
-              HDFS / Parquet
-```
-
----
-
-## 4. Requisitos previos
+## 3. Requisitos previos
 
 | Herramienta | Requisito |
 |---|---|
@@ -96,28 +46,29 @@ Para solucionarlos se implementa una arquitectura basada en eventos que recibe, 
 
 ---
 
-## 5. Estructura del repositorio
+## 4. Estructura del repositorio
 
 ```text
 kafka-cadena-frio-5074/
 ├── docker-compose.yml
+├── requirements.txt
 ├── README.md
 ├── src/
 │   ├── productor_frio.py
 │   └── consumidor_alertas.py
 └── evidencias/
-    ├── E1_topic_describe.png
-    ├── E2_productor_salida.png
-    ├── E3A_group_antes_fallo.png
-    ├── E3B_group_despues_fallo.png
+    ├── E1_topic_describe.txt        (o .png)
+    ├── E2_productor_salida.txt      (o .png)
+    ├── E3A_group_antes_fallo.txt    (o .png)
+    ├── E3B_group_despues_fallo.txt  (o .png)
     └── alertas_detectadas.log
 ```
 
 ---
 
-## 6. Instalación y configuración
+## 5. Instalación y configuración
 
-### 6.1. Clonar el repositorio
+### 5.1. Clonar el repositorio
 
 ```bash
 git clone https://github.com/USUARIO/kafka-cadena-frio-5074.git
@@ -126,7 +77,7 @@ cd kafka-cadena-frio-5074
 
 Sustituir `USUARIO` por el nombre de usuario correspondiente.
 
-### 6.2. Crear el entorno virtual
+### 5.2. Crear el entorno virtual
 
 **Windows:**
 
@@ -142,7 +93,7 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
-### 6.3. Instalar la dependencia Python
+### 5.3. Instalar la dependencia Python
 
 El proyecto utiliza `kafka-python-ng`:
 
@@ -152,15 +103,15 @@ pip install kafka-python-ng
 
 ---
 
-## 7. Despliegue de Apache Kafka 4.0 (KRaft)
+## 6. Despliegue de Apache Kafka 4.0 (KRaft)
 
-### 7.1. Configuración de Docker Compose
+### 6.1. Configuración de Docker Compose
 
 El fichero [`docker-compose.yml`](docker-compose.yml) utiliza la imagen oficial `apache/kafka:4.0.0`, habilita KRaft en modo combinado (broker y controller) y expone el puerto `9092`.
 
 El clúster usa un solo nodo y, por ello, todas las variables de replicación se configuran con factor `1`.
 
-### 7.2. Arrancar Kafka
+### 6.2. Arrancar Kafka
 
 Desde la raíz del proyecto:
 
@@ -177,7 +128,7 @@ docker logs friosur-kafka
 
 El contenedor debe estar en ejecución y no debe mostrar errores de inicialización.
 
-### 7.3. Crear el topic
+### 6.3. Crear el topic
 
 ```bash
 docker exec -it friosur-kafka /opt/kafka/bin/kafka-topics.sh \
@@ -188,7 +139,7 @@ docker exec -it friosur-kafka /opt/kafka/bin/kafka-topics.sh \
   --replication-factor 1
 ```
 
-### 7.4. Comprobar las particiones
+### 6.4. Comprobar las particiones
 
 ```bash
 docker exec -it friosur-kafka /opt/kafka/bin/kafka-topics.sh \
@@ -209,7 +160,7 @@ El resultado debe mostrar las tres particiones:
 
 ---
 
-## 8. Implementación del productor Python
+## 7. Implementación del productor Python
 
 El script [`src/productor_frio.py`](src/productor_frio.py) simula el envío de información de cuatro camiones frigoríficos:
 
@@ -218,7 +169,7 @@ El script [`src/productor_frio.py`](src/productor_frio.py) simula el envío de i
 - CAM-03
 - CAM-04
 
-### 8.1. Requisitos de funcionamiento
+### 7.1. Requisitos de funcionamiento
 
 El productor implementado cumple las siguientes condiciones:
 
@@ -231,7 +182,7 @@ El productor implementado cumple las siguientes condiciones:
 7. Programa entre 6 y 10 anomalías de temperatura.
 8. Muestra el vehículo, temperatura, partición y offset.
 
-### 8.2. Estructura de los eventos
+### 7.2. Estructura de los eventos
 
 Ejemplo de evento:
 
@@ -247,7 +198,7 @@ Ejemplo de evento:
 
 Una temperatura superior a `-18.0 °C` se considera una anomalía.
 
-### 8.3. Ejecutar el productor
+### 7.3. Ejecutar el productor
 
 Con Kafka funcionando:
 
@@ -265,11 +216,11 @@ Al finalizar aparece un resumen con el número total de eventos enviados y anoma
 
 ---
 
-## 9. Implementación del consumidor de alertas
+## 8. Implementación del consumidor de alertas
 
 El script [`src/consumidor_alertas.py`](src/consumidor_alertas.py) detecta temperaturas que superen el límite establecido y registra las alertas.
 
-### 9.1. Configuración del consumidor
+### 8.1. Configuración del consumidor
 
 | Parámetro | Valor |
 |---|---|
@@ -279,7 +230,7 @@ El script [`src/consumidor_alertas.py`](src/consumidor_alertas.py) detecta tempe
 | `enable_auto_commit` | `False` |
 | Topic | `telemetria-frio` |
 
-### 9.2. Funcionamiento
+### 8.2. Funcionamiento
 
 Por cada evento recibido:
 
@@ -294,7 +245,7 @@ Por cada evento recibido:
 
 La confirmación manual permite implementar una semántica at-least-once.
 
-### 9.3. Ejecutar los consumidores
+### 8.3. Ejecutar los consumidores
 
 Abrir dos terminales diferentes.
 
@@ -312,7 +263,7 @@ python src/consumidor_alertas.py
 
 Ambos consumidores pertenecen al grupo `grupo-alertas-frio`.
 
-### 9.4. Comprobar el reparto de particiones
+### 8.4. Comprobar el reparto de particiones
 
 Abrir una tercera terminal y ejecutar:
 
@@ -331,11 +282,11 @@ Con tres particiones y dos consumidores, una instancia recibe dos particiones y 
 
 ---
 
-## 10. Prueba de rebalance y recuperación
+## 9. Prueba de rebalance y recuperación
 
 El objetivo de esta prueba es comprobar que Kafka redistribuye las particiones cuando desaparece uno de los consumidores.
 
-### 10.1. Procedimiento
+### 9.1. Procedimiento
 
 1. Mantener activos los dos consumidores.
 2. Ejecutar el productor desde una tercera terminal:
@@ -350,7 +301,7 @@ El objetivo de esta prueba es comprobar que Kafka redistribuye las particiones c
 6. Esperar a que finalice el rebalance.
 7. Comprobar que el consumidor superviviente continúa procesando mensajes.
 
-### 10.2. Comprobar el estado final
+### 9.2. Comprobar el estado final
 
 Ejecutar nuevamente:
 
@@ -371,7 +322,7 @@ El resultado esperado es:
 
 ![Estado del consumer group después del fallo](evidencias/E3B_group_despues_fallo.png)
 
-### 10.3. Comprobar las alertas
+### 9.3. Comprobar las alertas
 
 Revisar [`evidencias/alertas_detectadas.log`](evidencias/alertas_detectadas.log).
 
@@ -390,7 +341,7 @@ El fichero contiene una línea por cada temperatura detectada por encima del umb
 
 ---
 
-## 11. Análisis arquitectónico
+## 10. Análisis arquitectónico
 
 ### HDFS frente a Kafka: ¿Cómo soluciona esta arquitectura el Small Files Problem que sufría el NameNode de HDFS en FríoSur Logística? 
 Como bien sabemos el problema que tienen los Small Files Problem con HDFS es que aunque los ficheros ocupen poco espacio como su nombre indica, cada uno necesita metadatos que el NameNode debe gestionar y mantener en memoria. En el momento en el que se acumulan miles de ficheros pequeños, aumenta la carga de trabajo del NameNode y reduce la eficiencia del sistema.
@@ -430,7 +381,7 @@ De esta manera Kafka dispone de dos listeners, uno que es _localhost:9092_ que p
 
 ---
 
-## 12. Referencias bibliográficas
+## 11. Referencias bibliográficas
 
 [1] Apache Software Foundation, “Apache Kafka Documentation,” Apache Kafka. [En línea]. Disponible en: https://kafka.apache.org/documentation/
 
